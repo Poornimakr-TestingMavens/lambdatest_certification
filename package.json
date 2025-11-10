@@ -9,6 +9,11 @@
   "description": "",
   "devDependencies": {
     "@playwright/test": "^1.56.1",
+    "@types/fs-extra": "^11.0.4",
     "@types/node": "^24.10.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "fs-extra": "^11.3.2"
   }
 }

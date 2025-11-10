@@ -1,5 +1,10 @@
 import { Page, Locator, expect } from '@playwright/test';
+import dotenv from 'dotenv';
+dotenv.config();
 
+/**
+ * Page Object Model for the Input Form Submit page.
+ */
 export class InputFormPage {
   readonly page: Page;
   readonly nameInput: Locator;
@@ -16,6 +21,10 @@ export class InputFormPage {
   readonly submitBtn: Locator;
   readonly successMsg: Locator;
 
+  /**
+   * Initializes all locators for the Input Form page.
+   * @param page Playwright Page object
+   */
   constructor(page: Page) {
     this.page = page;
     this.nameInput = page.locator('input[name="name"]');
@@ -33,13 +42,22 @@ export class InputFormPage {
     this.successMsg = page.locator('.success-msg');
   }
 
-  async navigate() {
-    await this.page.goto('https://www.lambdatest.com/selenium-playground');
+  /**
+   * Navigates to the Input Form Submit page.
+   * Uses the BASE_URL from environment variables.
+   */
+  async navigate(): Promise<void> {
+    const baseUrl = process.env.BASE_URL;
+    if (!baseUrl) throw new Error('BASE_URL not set in .env');
+
+    await this.page.goto(baseUrl);
     await this.page.getByText('Input Form Submit').click();
-    // Wait for the first input to appear before continuing
-    await this.nameInput.waitFor({ state: 'visible' });
   }
 
+  /**
+   * Fills the input form with provided data.
+   * @param data Object containing form fields
+   */
   async fillForm(data: {
     name: string;
     email: string;
@@ -52,49 +70,31 @@ export class InputFormPage {
     address2: string;
     state: string;
     zip: string;
-  }) {
-    // Wait before filling each field to avoid timing issues
-    await this.nameInput.waitFor({ state: 'visible' });
+  }): Promise<void> {
     await this.nameInput.fill(data.name);
-
-    await this.emailInput.waitFor({ state: 'visible' });
     await this.emailInput.fill(data.email);
-
-    await this.passwordInput.waitFor({ state: 'visible' });
     await this.passwordInput.fill(data.password);
-
-    await this.companyInput.waitFor({ state: 'visible' });
     await this.companyInput.fill(data.company);
-
-    await this.websiteInput.waitFor({ state: 'visible' });
     await this.websiteInput.fill(data.website);
-
-    await this.countryDropdown.waitFor({ state: 'visible' });
     await this.countryDropdown.selectOption({ label: data.country });
-
-    await this.cityInput.waitFor({ state: 'visible' });
     await this.cityInput.fill(data.city);
-
-    await this.address1Input.waitFor({ state: 'visible' });
     await this.address1Input.fill(data.address1);
-
-    await this.address2Input.waitFor({ state: 'visible' });
     await this.address2Input.fill(data.address2);
-
-    await this.stateInput.waitFor({ state: 'visible' });
     await this.stateInput.fill(data.state);
-
-    await this.zipInput.waitFor({ state: 'visible' });
     await this.zipInput.fill(data.zip);
   }
 
-  async submitForm() {
-    await this.submitBtn.waitFor({ state: 'visible' });
+  /**
+   * Clicks the submit button to submit the form.
+   */
+  async submitForm(): Promise<void> {
     await this.submitBtn.click();
   }
 
-  async verifySuccessMessage() {
-    await this.successMsg.waitFor({ state: 'visible' });
+  /**
+   * Verifies that the success message is displayed after submission.
+   */
+  async verifySuccessMessage(): Promise<void> {
     await expect(this.successMsg).toHaveText(
       'Thanks for contacting us, we will get back to you shortly.'
     );

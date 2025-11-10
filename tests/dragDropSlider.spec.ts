@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
+import dotenv from 'dotenv';
+dotenv.config(); // MUST come first
 
-test.only('Drag slider to 95 reliably', async ({ page }) => {
-  await page.goto('https://www.lambdatest.com/selenium-playground');
+test('Drag slider to 95 reliably', async ({ page }) => {
+  await page.goto(process.env.BASE_URL!);
   await page.getByText('Drag & Drop Sliders').click();
 
   const slider = page.locator("input[type='range'][value='15']");

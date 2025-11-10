@@ -1,0 +1,73 @@
+version: 1
+language: nodejs
+node_version: 22
+
+# -------------------------
+# Environments
+# -------------------------
+environments:
+  - name: Windows-Chrome
+    browser: chrome
+    browserVersion: latest
+    platform: Windows 10
+  - name: Linux-Chrome
+    browser: chrome
+    browserVersion: latest
+    platform: Linux
+
+# -------------------------
+# Test Artifacts
+# -------------------------
+artifacts:
+  - type: video
+    path: videos/
+  - type: screenshot
+    path: screenshots/
+  - type: log
+    path: logs/
+
+# -------------------------
+# Secrets (never hardcode in repo for production)
+# -------------------------
+secrets:
+  LT_USERNAME: "poornimaramachandran"
+  LT_ACCESS_KEY: "LT_MuBPPyupqkX0m8aqU2dXcNvPSTZEE41EMVNwNi0MMo1bdAy"
+
+# -------------------------
+# Environment variables
+# -------------------------
+env:
+  BASE_URL: "https://www.lambdatest.com/selenium-playground"
+
+# -------------------------
+# Pre-Steps (run before tests)
+# -------------------------
+preSteps:
+  - run: npm ci
+  - run: npm run build
+
+# -------------------------
+# Dependency Caching
+# -------------------------
+cache:
+  paths:
+    - node_modules/
+    - .playwright/  # caches downloaded browsers
+
+# -------------------------
+# Test Execution
+# -------------------------
+tests:
+  - name: Playwright Input Form Tests
+    files: tests/**/*.ts
+    command: npx playwright test --project="LambdaTest Chrome"
+    env:
+      BASE_URL: ${{ env.BASE_URL }}
+      LT_USERNAME: ${{ secrets.LT_USERNAME }}
+      LT_ACCESS_KEY: ${{ secrets.LT_ACCESS_KEY }}
+
+# -------------------------
+# Post-Steps (after tests)
+# -------------------------
+postSteps:
+  - run: echo "Artifacts uploaded"
